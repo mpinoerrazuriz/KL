@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Red Diary (PWA)</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#b00020" />
+  <link rel="icon" href="icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand__icon" src="icon-192.png" alt="icon" />
+      <div class="brand__text">
+        <div class="brand__title">Red Diary</div>
+        <div class="brand__subtitle" id="subtitle">Bloqueado</div>
+      </div>
+    </div>
+    <div class="topbar__actions" id="topActions" style="display:none;">
+      <button class="btn btn--ghost" id="btnExport">Exportar</button>
+      <label class="btn btn--ghost file">
+        Importar
+        <input id="fileImport" type="file" accept="application/json" />
+      </label>
+      <button class="btn btn--ghost" id="btnLock" title="Bloquear">🔒</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card" id="lockCard">
+      <h2 id="lockTitle">Ingresar PIN</h2>
+      <p class="muted" id="lockHint">PIN de 4 dígitos para abrir el diario.</p>
+
+      <div class="pin">
+        <input id="pinInput" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" />
+        <button class="btn btn--primary" id="btnPin">Entrar</button>
+      </div>
+
+      <div class="row" id="setPinRow" style="display:none;">
+        <div class="divider"></div>
+        <p class="muted">Primera vez: define tu PIN (4 dígitos). Luego podrás entrar con ese PIN.</p>
+        <div class="pin">
+          <input id="pinSet" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Nuevo PIN" />
+          <input id="pinSet2" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Repite PIN" />
+          <button class="btn btn--primary" id="btnSetPin">Guardar PIN</button>
+        </div>
+      </div>
+
+      <p class="small danger" id="lockError" style="display:none;"></p>
+    </section>
+
+    <section class="card" id="appCard" style="display:none;">
+      <div class="apphead">
+        <div class="field">
+          <label>Perfil</label>
+          <select id="profileSelect">
+            <option value="A">Amiga A</option>
+            <option value="B">Amiga B</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Nombre (opcional)</label>
+          <input id="profileName" placeholder="Ej: Sofi / Cami" />
+        </div>
+      </div>
+
+      <nav class="tabs">
+        <button class="tab active" data-tab="diary">Diario</button>
+        <button class="tab" data-tab="kisses">Kissing list</button>
+        <button class="tab" data-tab="stats">Stats</button>
+        <button class="tab" data-tab="settings">Ajustes</button>
+      </nav>
+
+      <section class="tabpane" id="tab-diary">
+        <div class="grid2">
+          <div class="card card--inner">
+            <h3>Nueva entrada</h3>
+            <div class="grid2">
+              <div class="field">
+                <label>Fecha</label>
+                <input type="date" id="dDate" />
+              </div>
+              <div class="field">
+                <label>Mood</label>
+                <select id="dMood">
+                  <option value="">—</option>
+                  <option>😄 Feliz</option>
+                  <option>🥹 Emocionada</option>
+                  <option>😶 Normal</option>
+                  <option>😤 Enojada</option>
+                  <option>😅 Nerviosa</option>
+                  <option>🥳 Carrete</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>Tags (separadas por coma)</label>
+              <input id="dTags" placeholder="ej: carrete, amigas, universidad" />
+            </div>
+            <div class="field">
+              <label>Texto</label>
+              <textarea id="dText" rows="5" placeholder="Escribe tu entrada..."></textarea>
+            </div>
+            <button class="btn btn--primary" id="btnAddDiary">Guardar entrada</button>
+            <p class="small muted">Tip: puedes exportar/importar como backup.</p>
+          </div>
+
+          <div class="card card--inner">
+            <h3>Entradas</h3>
+            <div class="row">
+              <input id="dSearch" placeholder="Buscar (texto o tag)..." />
+              <button class="btn btn--ghost" id="btnClearSearch">Limpiar</button>
+            </div>
+            <div id="diaryList" class="list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tabpane" id="tab-kisses" style="display:none;">
+        <div class="grid2">
+          <div class="card card--inner">
+            <h3>Agregar a Kissing List</h3>
+            <div class="grid2">
+              <div class="field">
+                <label>Fecha</label>
+                <input type="date" id="kDate" />
+              </div>
+              <div class="field">
+                <label>Persona (nombre o apodo)</label>
+                <input id="kPerson" placeholder="Ej: 'Nico', 'Rubio del bar'" />
+              </div>
+            </div>
+            <div class="grid2">
+              <div class="field">
+                <label>Contexto (opcional)</label>
+                <input id="kContext" placeholder="Ej: carrete, cita, after" />
+              </div>
+              <div class="field">
+                <label>Nota (opcional)</label>
+                <input id="kNote" placeholder="Ej: 'muy simpático', 'random'" />
+              </div>
+            </div>
+            <button class="btn btn--primary" id="btnAddKiss">Agregar</button>
+            <p class="small muted">Solo tú editas esto (queda guardado localmente).</p>
+          </div>
+
+          <div class="card card--inner">
+            <h3>Kissing List</h3>
+            <div class="row">
+              <input id="kSearch" placeholder="Buscar persona / nota..." />
+              <button class="btn btn--ghost" id="btnClearKSearch">Limpiar</button>
+            </div>
+            <div id="kissList" class="list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tabpane" id="tab-stats" style="display:none;">
+        <div class="grid2">
+          <div class="card card--inner">
+            <h3>Resumen</h3>
+            <div class="kpis">
+              <div class="kpi">
+                <div class="kpi__label">Entradas</div>
+                <div class="kpi__value" id="statDiary">0</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi__label">Kissing list</div>
+                <div class="kpi__value" id="statKisses">0</div>
+              </div>
+              <div class="kpi">
+                <div class="kpi__label">Última actividad</div>
+                <div class="kpi__value" id="statLast">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card card--inner">
+            <h3>Top contextos (kissing)</h3>
+            <div id="statContexts" class="list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tabpane" id="tab-settings" style="display:none;">
+        <div class="grid2">
+          <div class="card card--inner">
+            <h3>Seguridad</h3>
+            <p class="muted">El PIN queda guardado en este dispositivo (hash). Si olvidas el PIN, podrás resetear la app (borrará todo).</p>
+            <div class="pin">
+              <input id="pinNew" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Nuevo PIN" />
+              <input id="pinNew2" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Repite" />
+              <button class="btn btn--primary" id="btnChangePin">Cambiar PIN</button>
+            </div>
+            <p class="small danger" id="pinChangeMsg" style="display:none;"></p>
+          </div>
+
+          <div class="card card--inner">
+            <h3>Reset total</h3>
+            <p class="muted">Esto elimina diario, kissing list y PIN de este dispositivo.</p>
+            <button class="btn btn--danger" id="btnReset">Borrar todo</button>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span class="muted small">PWA local • Datos guardados en tu dispositivo</span>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js'));
+    }
+  </script>
+</body>
+</html>
